@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard · Performance Tracker{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5">Today</h2>
+        <div class="mb-3">
+          <div class="d-flex align-items-center justify-content-between">
+            <span class="text-muted">Attendance</span>
+            {% if today_attendance %}
+              <span class="badge bg-success">Marked</span>
+            {% else %}
+              <span class="badge bg-secondary">Not marked</span>
+            {% endif %}
+          </div>
+        </div>
+        <form method="post" action="{{ url_for('mark_attendance') }}" class="mb-3">
+          <button class="btn btn-outline-primary w-100" {% if today_attendance %}disabled{% endif %}>Mark Attendance</button>
+        </form>
+
+        <div class="mb-2">
+          <div class="d-flex align-items-center justify-content-between">
+            <span class="text-muted">Today's Production</span>
+            <span class="badge bg-info">{{ today_production.quantity if today_production else 0 }}</span>
+          </div>
+        </div>
+        <form method="post" action="{{ url_for('record_production') }}" class="d-flex gap-2">
+          <input class="form-control" type="number" name="quantity" min="0" placeholder="Add quantity" required />
+          <button class="btn btn-primary">Add</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5">My Performance</h2>
+        <div class="display-6 fw-bold">Total Quantity: {{ total_qty }}</div>
+        <p class="text-muted mb-0">Keep going! Your contributions matter.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+

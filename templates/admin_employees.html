@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Employees · Performance Tracker{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h6">Create Employee</h2>
+        <form method="post" action="{{ url_for('admin_create_employee') }}">
+          <div class="mb-2">
+            <label class="form-label">Name</label>
+            <input type="text" class="form-control" name="name" required />
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Employee Code</label>
+            <input type="text" class="form-control" name="employee_code" placeholder="e.g. EMP12345" required />
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Password</label>
+            <input type="text" class="form-control" name="password" required />
+          </div>
+          <button class="btn btn-primary w-100">Create</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h6">Employees</h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Code</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for e in employees %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ e.name }}</td>
+                <td>{{ e.employee_code }}</td>
+                <td>
+                  {% if e.is_active_flag %}
+                    <span class="badge bg-success">Active</span>
+                  {% else %}
+                    <span class="badge bg-secondary">Inactive</span>
+                  {% endif %}
+                  {% if e.role == 'admin' %}
+                    <span class="badge bg-warning text-dark">Admin</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  {% if e.role != 'admin' %}
+                    {% if e.is_active_flag %}
+                      <form method="post" action="{{ url_for('admin_delete_employee', emp_id=e.id) }}" class="d-inline">
+                        <button class="btn btn-outline-danger btn-sm" onclick="return confirm('Deactivate this employee?');">Deactivate</button>
+                      </form>
+                    {% else %}
+                      <form method="post" action="{{ url_for('admin_activate_employee', emp_id=e.id) }}" class="d-inline">
+                        <button class="btn btn-outline-success btn-sm">Activate</button>
+                      </form>
+                    {% endif %}
+                  {% else %}
+                    <span class="text-muted small">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="5" class="text-center text-muted">No employees</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+

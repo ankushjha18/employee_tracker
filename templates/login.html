@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Login · Performance Tracker{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-3 fw-bold text-center">Welcome back</h1>
+        <p class="text-muted text-center mb-4">Sign in with your ID and password</p>
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">Employee ID</label>
+            <input type="text" name="employee_code" class="form-control" placeholder="e.g. EMP12345 or ADMIN" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" class="form-control" placeholder="Your password" required />
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Sign in</button>
+          <div class="form-text mt-3 text-center">Admin default: ID "ADMIN", pass "admin123"</div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-5 d-none d-md-block">
+    <div class="p-4 rounded-3 bg-gradient text-white h-100" style="background: linear-gradient(135deg, #0d6efd, #6f42c1);">
+      <h2 class="fw-bold">Track. Analyze. Improve.</h2>
+      <p class="opacity-75">Modern dashboard for attendance, production and performance ranking.</p>
+    </div>
+  </div>
+  
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard · Performance Tracker{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted">Active Employees</div>
+        <div class="display-6 fw-bold">{{ total_employees }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted">Present Today</div>
+        <div class="display-6 fw-bold">{{ present_today }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between">
+          <h2 class="h6 mb-0">Top 3 Performers</h2>
+        </div>
+        <ol class="list-group list-group-numbered mt-2">
+          {% for t in top3 %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ t.name }}</div>
+              <div class="small text-muted">ID: {{ t.id }}</div>
+            </div>
+            <span class="badge bg-primary rounded-pill">{{ t.total_qty }}</span>
+          </li>
+          {% else %}
+          <li class="list-group-item">No data yet.</li>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between">
+          <h2 class="h6 mb-0">Production (Last 14 days)</h2>
+        </div>
+        <canvas id="prodChart" height="90"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <h2 class="h6 mb-0">Employees Ranking</h2>
+          <form class="d-flex gap-2" method="post" action="{{ url_for('seed_data') }}">
+            <input class="form-control form-control-sm" style="max-width: 120px;" type="number" min="1" max="1000" value="50" name="count" />
+            <button class="btn btn-outline-secondary btn-sm" type="submit">Seed Employees</button>
+          </form>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Employee Code</th>
+                <th class="text-end">Total Quantity</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for emp_id, name, total_qty in production_totals %}
+                <tr>
+                  <td>{{ loop.index }}</td>
+                  <td>{{ name }}</td>
+                  <td>{{ emp_id }}</td>
+                  <td class="text-end">{{ total_qty or 0 }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4" class="text-center text-muted">No employees</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const labels = {{ chart_labels | tojson }};
+  const values = {{ chart_values | tojson }};
+  const ctx = document.getElementById('prodChart');
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Total Quantity',
+          data: values,
+          fill: true,
+          borderColor: '#0d6efd',
+          backgroundColor: 'rgba(13,110,253,.1)',
+          tension: .25,
+          pointRadius: 3
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}
+
+
